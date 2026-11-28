@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goggo’s 3D Lesson: Naming Variables in Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --sky-top: #cfe0ff;
+    --sky-bottom: #fff0dc;
+    --ink: #231a3f;
+    --ink-soft: #5d5479;
+    --panel: #ffffff;
+    --line: #231a3f;
+    --chip: #f2effb;
+    --ok: #1d8444;
+    --ok-bg: #dff5e5;
+    --warn: #a86a00;
+    --warn-bg: #fff0cc;
+    --bad: #c5302c;
+    --bad-bg: #fde3e1;
+    --accent: #ff7a00;
+    --scrim: rgba(25, 18, 50, .55);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --sky-top: #1b1745; --sky-bottom: #4a2b3c;
+      --ink: #f6f2ff; --ink-soft: #bcb3d8;
+      --panel: #261f4a; --line: #f6f2ff; --chip: #342d5f;
+      --ok: #72e29b; --ok-bg: #1b4430;
+      --warn: #ffc65a; --warn-bg: #4a3a12;
+      --bad: #ff8d88; --bad-bg: #4f2326;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --sky-top: #1b1745; --sky-bottom: #4a2b3c;
+    --ink: #f6f2ff; --ink-soft: #bcb3d8;
+    --panel: #261f4a; --line: #f6f2ff; --chip: #342d5f;
+    --ok: #72e29b; --ok-bg: #1b4430;
+    --warn: #ffc65a; --warn-bg: #4a3a12;
+    --bad: #ff8d88; --bad-bg: #4f2326;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0; height: 100%; overflow: hidden;
+    font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+    -webkit-tap-highlight-color: transparent;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--sky-top); z-index: 10;
+  }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+  /* top bar */
+  #top {
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+    padding: 10px 12px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    pointer-events: none; z-index: 5;
+  }
+  #brand { min-width: 0; }
+  #brand b { display: block; font-size: 17px; font-weight: 600; }
+  #brand span { display: block; font-size: 13px; color: var(--ink-soft); }
+  #dots { display: flex; gap: 5px; margin-top: 7px; }
+  #dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--chip); border: 1.5px solid var(--ink-soft); }
+  #dots i.on { background: var(--accent); border-color: var(--accent); transform: scale(1.2); }
+  #dots i.done { background: var(--ink-soft); }
+  #tools { display: flex; gap: 6px; pointer-events: auto; }
+  .tool {
+    font-family: inherit; font-size: 16px; line-height: 1; font-weight: 600;
+    min-width: 40px; height: 40px; padding: 0 10px;
+    border: 2.5px solid var(--line); border-radius: 999px;
+    background: var(--panel); color: var(--ink); cursor: pointer; touch-action: manipulation;
+  }
+  .tool { display: inline-flex; align-items: center; justify-content: center; }
+  .tool[aria-pressed="true"].off { opacity: .5; background: var(--chip); }
+  .tool[aria-pressed="true"].off::after { content: ""; position: absolute; width: 26px; height: 3px; background: var(--bad); border-radius: 2px; transform: rotate(-45deg); }
+  .tool { position: relative; }
+  .tool:focus-visible, .btn:focus-visible, .opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* bottom panel */
+  #panel {
+    position: fixed; left: 10px; right: 10px; margin: 0 auto 10px; max-width: 680px;
+    bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--panel); border: 2.5px solid var(--line); border-radius: 22px;
+    box-shadow: 0 5px 0 var(--line); padding: 12px 14px 12px; z-index: 6;
+    touch-action: manipulation;
+  }
+  #who { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+  #who b { color: var(--ink); font-size: 15px; font-weight: 600; }
+  #chip {
+    font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    background: var(--warn-bg); color: var(--warn); white-space: nowrap;
+  }
+  #chip.done { background: var(--ok-bg); color: var(--ok); }
+  #chip[hidden] { display: none; }
+  #cap { margin: 6px 0 10px; font-size: 17px; line-height: 1.38; min-height: 4.2em; }
+  #cap code { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: .92em; }
+  #row { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    font-family: inherit; font-weight: 600; font-size: 16px;
+    border: 2.5px solid var(--line); border-radius: 14px; padding: 9px 14px;
+    color: var(--ink); background: var(--panel); cursor: pointer; touch-action: manipulation;
+  }
+  .btn.primary { background: var(--accent); color: #1b1020; box-shadow: 0 3px 0 var(--line); }
+  .btn.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+  .btn:disabled { opacity: .4; cursor: default; box-shadow: none; }
+  .btn.ghost { border-color: transparent; background: none; color: var(--ink-soft); padding: 9px 8px; text-decoration: underline; }
+  #row .spacer { flex: 1; }
+  #cont.ready { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  /* start + quiz overlays */
+  .overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--scrim); }
+  .overlay[hidden] { display: none; }
+  .card {
+    background: var(--panel); color: var(--ink); border: 2.5px solid var(--line);
+    box-shadow: 0 5px 0 var(--line); border-radius: 24px; padding: 20px 18px 16px; max-width: 380px; width: 100%; text-align: center;
+  }
+  .card h1, .card h2 { margin: 0 0 6px; font-weight: 600; }
+  .card h1 { font-size: 26px; }
+  .card p { margin: 0 0 14px; color: var(--ink-soft); font-size: 16px; line-height: 1.4; }
+  .card .btn { display: block; width: 100%; margin-top: 10px; }
+  #quiz {
+    position: fixed; left: 10px; right: 10px; margin: 0 auto 10px; max-width: 680px; z-index: 7;
+    bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--panel); border: 2.5px solid var(--line); border-radius: 22px; box-shadow: 0 5px 0 var(--line);
+    padding: 14px 14px 14px; max-height: 66vh; overflow-y: auto; touch-action: manipulation;
+  }
+  #quiz[hidden] { display: none; }
+  #qMeta { font-size: 13px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  #qText { font-size: 19px; font-weight: 600; margin: 6px 0 10px; line-height: 1.3; }
+  #qText code, #qFb code { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+  .opt {
+    display: block; width: 100%; text-align: left; margin-top: 8px;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 16px;
+    border: 2.5px solid var(--line); border-radius: 14px; padding: 11px 12px;
+    background: var(--chip); color: var(--ink); cursor: pointer; touch-action: manipulation;
+  }
+  .opt.text { font-family: inherit; font-weight: 500; }
+  .opt.right { background: var(--ok-bg); border-color: var(--ok); }
+  .opt.wrong { background: var(--bad-bg); border-color: var(--bad); }
+  .opt:disabled { cursor: default; }
+  #qFb { margin: 10px 0 0; font-size: 16px; line-height: 1.4; min-height: 2.8em; }
+  #qNext { margin-top: 8px; }
+  #qNext[hidden] { display: none; }
+  #result { text-align: center; }
+  #result .big { font-size: 40px; font-weight: 600; margin: 4px 0; }
+  #fallback { display: none; position: fixed; inset: 0; z-index: 30; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--sky-top); }
+  #toast {
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 66px); transform: translateX(-50%);
+    background: var(--panel); border: 2.5px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 14px;
+    z-index: 15; opacity: 0; pointer-events: none; transition: opacity .25s; max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #cont.ready { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="3D scene with Goggo the cat and labeled boxes. Tap the boxes to open them."></canvas>
+
+<div id="top">
+  <div id="brand">
+    <b>Goggo’s Python lesson</b>
+    <span id="sceneTitle">Naming variables</span>
+    <div id="dots" aria-hidden="true"></div>
+  </div>
+  <div id="tools">
+    <button class="tool" id="tVoice" type="button" aria-pressed="false" aria-label="Voice narration on" title="Voice narration">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+    </button>
+    <button class="tool" id="tFx" type="button" aria-pressed="false" aria-label="Sound effects on" title="Sound effects">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+    </button>
+    <button class="tool" id="tPause" type="button" aria-label="Pause" title="Pause or resume">
+      <svg id="icPause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+      <svg id="icPlay" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:none"><path d="M7 4.5v15l12-7.5z"/></svg>
+    </button>
+  </div>
+</div>
+
+<section id="panel" aria-label="Lesson captions and controls">
+  <div id="who"><b>Goggo says</b><span id="chip" hidden></span></div>
+  <p id="cap" aria-live="polite"></p>
+  <div id="row">
+    <button class="btn" id="replay" type="button">↺ Replay</button>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="skip" type="button">Skip</button>
+    <button class="btn primary" id="cont" type="button" disabled>Continue →</button>
+  </div>
+</section>
+
+<section id="quiz" hidden aria-label="Quiz">
+  <div id="qBody">
+    <div id="qMeta"><span id="qNum"></span><span id="qScore"></span></div>
+    <h2 id="qText"></h2>
+    <div id="qOpts"></div>
+    <p id="qFb" aria-live="polite"></p>
+    <button class="btn primary" id="qNext" type="button" hidden>Next →</button>
+  </div>
+  <div id="result" hidden>
+    <div class="big" id="rBig"></div>
+    <p id="rMsg" style="color:var(--ink-soft);margin:0 0 6px"></p>
+    <button class="btn primary" id="rAgain" type="button">Try the quiz again</button>
+    <button class="btn" id="rReplay" type="button" style="margin-top:8px">Replay the lesson</button>
+  </div>
+</section>
+
+<div id="start" class="overlay">
+  <div class="card">
+    <h1>Meet Goggo! 🐱</h1>
+    <p>A 3-minute 3D lesson on naming variables in Python. Goggo talks you through it, you tap the boxes, and there’s a short quiz at the end.</p>
+    <button class="btn primary" id="startVoice" type="button">Start with voice</button>
+    <button class="btn" id="startQuiet" type="button">Captions only</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="fallback"><div>Your browser couldn’t load the 3D engine. Please try a recent version of Chrome, Safari, Firefox or Edge, and check your internet connection.</div></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script>
+  setTimeout(function () {
+    if (!window.__lessonLoaded) { var f = document.getElementById("fallback"); if (f) f.style.display = "flex"; }
+  }, 9000);
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const $ = (id) => document.getElementById(id);
+
+/* =====================================================================
+   LESSON CONTENT
+   ===================================================================== */
+const TAGS = { good: "✓ Good name", style: "⚠ Works, but avoid", error: "✗ Python error" };
+
+const SCENES = [
+  {
+    title: "What is a variable?", rule: "Intro",
+    hint: "Tap the second box to peek inside.",
+    crates: [
+      { c: "cat_name", kind: "good", v: "\"Goggo\"" },
+      { c: "cat_age", kind: "good", v: "3", say: "Nice! The box `cat_age` holds the number 3. The name tells you exactly what’s inside." }
+    ],
+    lines: [
+      { t: "Hi, I’m Goggo! Today I’ll teach you how to name variables in Python.", fx: "wave" },
+      { t: "A variable is like a box with a label on the front.", fx: "none" },
+      { t: "The label is the name. What’s inside is the value.", fx: "none" },
+      { t: "This first box is labeled `cat_name`, and inside is my name, Goggo.", fx: "open0" },
+      { t: "Good names make code easy to read. Now you try! Tap the other box to peek inside.", fx: "nod" }
+    ]
+  },
+  {
+    title: "Rule 1: use snake_case", rule: "Rule 1",
+    hint: "Tap the other three boxes to see what Goggo means.",
+    crates: [
+      { c: "favorite_toy", kind: "good", v: "\"ball\"" },
+      { c: "total_score", kind: "good", v: "42", say: "Yes! Lowercase words joined by underscores. That’s snake_case." },
+      { c: "favoriteToy", kind: "style", v: "\"ball\"", tag: "⚠ Not Python style", say: "This works, but it’s called camelCase. Python programmers prefer snake_case." },
+      { c: "FavoriteToy", kind: "style", v: "\"ball\"", tag: "⚠ Not Python style", say: "Capital first letters are saved for something called classes. Stick to lowercase." }
+    ],
+    lines: [
+      { t: "Rule one: use snake case. Write names in lowercase, and join the words with underscores.", fx: "nod" },
+      { t: "It looks like a snake lying flat on the ground!", fx: "none" },
+      { t: "See? `favorite_toy` is perfect. All lowercase, with an underscore between the words.", fx: "open0" },
+      { t: "Some people capitalize the second word instead. Python can run that, but Python programmers avoid it.", fx: "none" },
+      { t: "Tap the other three boxes to see what I mean.", fx: "none" }
+    ]
+  },
+  {
+    title: "Rule 2: say what’s inside", rule: "Rule 2",
+    hint: "Tap the other two boxes to check them out.",
+    crates: [
+      { c: "x", kind: "style", v: "7", tag: "⚠ Unclear name", say: "Hmm. Is `x` a score? An age? A price? Nobody knows." },
+      { c: "cat_age", kind: "good", v: "3", say: "Clear and simple. It’s the age of a cat." },
+      { c: "price_in_dollars", kind: "good", v: "4.99", say: "Long, but perfectly clear. Great name!" }
+    ],
+    lines: [
+      { t: "Rule two: choose names that say what’s inside.", fx: "nod" },
+      { t: "Imagine a box labeled just `x`. What’s in it? Nobody knows!", fx: "open0" },
+      { t: "But a box labeled `cat_age`? You know right away.", fx: "none" },
+      { t: "Long names are okay, as long as they’re clear. Your future self will thank you!", fx: "none" },
+      { t: "Tap the other boxes to check them out.", fx: "none" }
+    ]
+  },
+  {
+    title: "Rule 3: allowed characters", rule: "Rule 3",
+    hint: "Tap the remaining boxes and see what happens.",
+    crates: [
+      { c: "my_cat2", kind: "good", v: "2" },
+      { c: "2cats", kind: "error", v: "SyntaxError", say: "Oops! A name can’t start with a number. Python shows a syntax error." },
+      { c: "my cat", kind: "error", v: "SyntaxError", say: "A space splits it into two words. Python gets confused and shows an error." },
+      { c: "my-cat", kind: "error", v: "SyntaxError", say: "The dash means minus, so Python thinks you’re subtracting. Use an underscore instead." }
+    ],
+    lines: [
+      { t: "Rule three: names can only use letters, numbers, and underscores.", fx: "nod" },
+      { t: "And a name can’t start with a number.", fx: "none" },
+      { t: "`my_cat2` follows every rule.", fx: "open0" },
+      { t: "But `2cats`, with the number first, makes Python show an error.", fx: "none" },
+      { t: "So do names with spaces, or with a dash. Python reads a dash as minus!", fx: "none" },
+      { t: "Tap the remaining boxes and see what happens.", fx: "none" }
+    ]
+  },
+  {
+    title: "Rule 4: capitals matter", rule: "Rule 4",
+    hint: "Tap the second box to see.",
+    crates: [
+      { c: "score", kind: "good", v: "10" },
+      { c: "Score", kind: "style", v: "99", tag: "⚠ Different box!", say: "A different box with a different value. Easy to mix up, so avoid it." }
+    ],
+    lines: [
+      { t: "Rule four: capital letters matter.", fx: "nod" },
+      { t: "Python sees uppercase and lowercase as different letters.", fx: "none" },
+      { t: "So `score`, all lowercase, is one box.", fx: "open0" },
+      { t: "And `Score`, with a capital S, is a completely different box!", fx: "none" },
+      { t: "That’s easy to mix up, so stick with lowercase for normal variables.", fx: "none" },
+      { t: "Tap the second box to see.", fx: "none" }
+    ]
+  },
+  {
+    title: "Rule 5: avoid special words", rule: "Rule 5",
+    hint: "Tap the rest of the boxes to try them.",
+    crates: [
+      { c: "class", kind: "error", v: "SyntaxError" },
+      { c: "for", kind: "error", v: "SyntaxError", say: "Another special word! Python shows a syntax error." },
+      { c: "print", kind: "style", v: "5", tag: "⚠ Hides print()", say: "Careful! Now Python’s print tool stops working. Pick a different name." },
+      { c: "class_name", kind: "good", v: "\"Siamese\"", say: "Perfect. One extra word makes it safe." }
+    ],
+    lines: [
+      { t: "Rule five: don’t use Python’s special words.", fx: "nod" },
+      { t: "Words like `class`, `for`, and `if` already have a job in Python.", fx: "none" },
+      { t: "If you name a box `class`, Python shows an error.", fx: "open0" },
+      { t: "Even `print` is risky. It works, but you’d hide Python’s print tool.", fx: "none" },
+      { t: "Add a word, like `class_name`, and you’re safe.", fx: "none" },
+      { t: "Tap the rest to try them.", fx: "none" }
+    ]
+  },
+  {
+    title: "Rule 6: constants use UPPER_CASE", rule: "Rule 6",
+    hint: "Tap the other boxes to try them.",
+    crates: [
+      { c: "MAX_LIVES", kind: "good", v: "9", lock: true },
+      { c: "DAYS_IN_WEEK", kind: "good", v: "7", lock: true, say: "A week always has seven days. It never changes, so capitals!" },
+      { c: "lives_left", kind: "good", v: "7", say: "This one changes as the game goes on, so it’s a normal lowercase name." }
+    ],
+    lines: [
+      { t: "Rule six: some values never change.", fx: "nod" },
+      { t: "We call these constants, and we write their names in UPPER CASE.", fx: "none" },
+      { t: "Cats always have nine lives, so `MAX_LIVES` is a constant.", fx: "open0" },
+      { t: "The capital letters tell everyone: please don’t change me!", fx: "none" },
+      { t: "But a value that changes, like lives left, stays in lowercase.", fx: "none" },
+      { t: "Tap the other boxes to try them.", fx: "none" }
+    ]
+  },
+  {
+    title: "Recap", rule: "Recap", need: 0,
+    hint: "Tap any box to hear its rule again, or continue to the quiz.",
+    crates: [
+      { c: "favorite_toy", kind: "good", v: "Rule 1", tag: "snake_case", say: "Rule one: use snake case." },
+      { c: "cat_age", kind: "good", v: "Rule 2", tag: "clear names", say: "Rule two: choose names that say what’s inside." },
+      { c: "my_cat2", kind: "good", v: "Rule 3", tag: "letters, numbers, _", say: "Rule three: only letters, numbers, and underscores." },
+      { c: "MAX_LIVES", kind: "good", v: "Rule 6", tag: "constants", lock: true, say: "Rule six: constants use UPPER CASE." }
+    ],
+    lines: [
+      { t: "Great job! Let’s do a quick recap.", fx: "jump" },
+      { t: "One: use snake case. Two: choose clear names. Three: only letters, numbers, and underscores.", fx: "none" },
+      { t: "Four: capitals matter. Five: avoid Python’s special words. Six: constants use UPPER CASE.", fx: "none" },
+      { t: "Now it’s quiz time. Five quick questions. You’ve got this!", fx: "nod" }
+    ]
+  }
+];
+
+const QUIZ = [
+  { q: "Which name follows Python’s style for a cat’s age?", opts: ["CatAge", "catAge", "cat_age"], a: 2, code: true,
+    why: "Yes! `cat_age` is snake_case: lowercase words joined by underscores." },
+  { q: "Which of these names will cause an error?", opts: ["my_cat2", "2cats", "cat_2"], a: 1, code: true,
+    why: "Right! A name can’t start with a number, so `2cats` fails." },
+  { q: "In Python, are `score` and `Score` the same variable?", opts: ["Yes, they’re the same", "No, they’re two different variables"], a: 1, code: false,
+    why: "Correct! Capital letters matter, so these are two different boxes." },
+  { q: "Which one should you NOT use as a variable name?", opts: ["class_name", "print_count", "class"], a: 2, code: true,
+    why: "Yes! `class` is a special Python word." },
+  { q: "How should you write a constant that never changes, like the days in a week?", opts: ["days_in_week", "DAYS_IN_WEEK", "DaysInWeek"], a: 1, code: true,
+    why: "Exactly! Constants use UPPER_CASE, like `DAYS_IN_WEEK`." }
+];
+
+/* =====================================================================
+   SMALL HELPERS
+   ===================================================================== */
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const withCode = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function spoken(t) {
+  return t.replace(/`/g, "").replace(/\(\)/g, "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/_/g, " underscore ")
+    .replace(/\b[A-Z]{2,}\b/g, (m) => m.toLowerCase())
+    .replace(/\s+/g, " ").trim();
+}
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+/* =====================================================================
+   THREE.JS SETUP
+   ===================================================================== */
+const canvas = $("stage");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch (e) {
+  $("fallback").style.display = "flex";
+  throw e;
+}
+window.__lessonLoaded = true;
+$("fallback").style.display = "none";
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
+scene.add(new THREE.HemisphereLight(0xe3f1ff, 0xc2b09a, 1.7));
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(4, 8, 6);
+scene.add(sun);
+
+const M = (c, extra) => new THREE.MeshLambertMaterial(Object.assign({ color: c, flatShading: true }, extra || {}));
+const COL = {
+  orange: M(0xff8a1c), dark: M(0xe2680a), white: M(0xfff6ec), pink: M(0xff3d9a),
+  green: M(0x46b86a), dgreen: M(0x2f8f4d), blue: M(0x2f80d8),
+  wood: M(0xc98c50), woodDark: M(0x9a6532), plank: M(0xdba165),
+  grass: M(0x82d36b), grass2: M(0x6cc25a), dirt: M(0x9b6b43), path: M(0xf0dca8),
+  trunk: M(0x8a5a35), leaf: M(0x3da35a), leaf2: M(0x58bd6b), rock: M(0xa7a3b8),
+  cloud: new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, transparent: true, opacity: 0.95 }),
+  gold: M(0xf5c030), hill: M(0x5fb3a1)
+};
+const BLACK = new THREE.MeshBasicMaterial({ color: 0x14101f });
+const LIGHTBLUE = new THREE.MeshBasicMaterial({ color: 0x8fe8ff });
+const sph = (r, w, h) => new THREE.SphereGeometry(r, w || 9, h || 7);
+function mesh(geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); return m; }
+
+/* ----- stage (floating low-poly island) ----- */
+const world = new THREE.Group(); scene.add(world);
+world.add(mesh(new THREE.CylinderGeometry(9.5, 9.2, 0.7, 11), COL.grass, 0, -0.35, 0));
+world.add(mesh(new THREE.CylinderGeometry(9.2, 6.2, 2.2, 11), COL.dirt, 0, -1.8, 0));
+world.add(mesh(new THREE.CylinderGeometry(6.2, 2.2, 2.4, 11), COL.woodDark, 0, -4.1, 0));
+world.add(mesh(new THREE.CylinderGeometry(6.4, 6.4, 0.06, 10), COL.path, 0, 0.03, 1.4));
+const patch = mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.05, 8), COL.grass2, -3.4, 0.04, -0.2);
+world.add(patch);
+
+function tree(x, z, s) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.9, 5), COL.trunk, 0, 0.45, 0));
+  g.add(mesh(new THREE.ConeGeometry(0.95, 1.5, 6), COL.leaf, 0, 1.55, 0));
+  g.add(mesh(new THREE.ConeGeometry(0.7, 1.2, 6), COL.leaf2, 0, 2.3, 0));
+  g.position.set(x, 0, z); g.scale.setScalar(s || 1); world.add(g);
+}
+[[-7.2, -2.5, 1.2], [-5.4, -6.0, 1.4], [-1.5, -7.6, 1.2], [3.0, -7.4, 1.5], [6.6, -5.0, 1.2], [8.2, -1.2, 1.0],
+ [-8.3, 1.6, 0.9], [-3.2, -5.4, 0.8], [5.2, -6.4, 0.9]].forEach((p) => tree(p[0], p[1], p[2]));
+[[-6.2, 3.8, 0.5], [7.0, 3.6, 0.45], [-8, -4.5, 0.6]].forEach((p) => {
+  const r = mesh(new THREE.IcosahedronGeometry(1, 0), COL.rock, p[0], 0.3, p[1] === undefined ? 0 : p[1]);
+  r.position.set(p[0], 0.25, p[1]); r.scale.set(p[2] * 1.4, p[2], p[2]); world.add(r);
+});
+for (let i = 0; i < 26; i++) {
+  const a = Math.random() * Math.PI * 2, rr = 3 + Math.random() * 5.6;
+  const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+  const col = [0xff5fa8, 0xffd23f, 0xffffff, 0x9d7bff][i % 4];
+  const f = mesh(new THREE.ConeGeometry(0.08, 0.2, 4), new THREE.MeshBasicMaterial({ color: col }), x, 0.14, z);
+  f.rotation.x = Math.PI; world.add(f);
+}
+// distant hills
+[[-13, -12, 4.5], [-4, -16, 5.5], [8, -15, 5], [15, -9, 4]].forEach((p) => {
+  world.add(mesh(new THREE.ConeGeometry(p[2], p[2] * 1.2, 6), COL.hill, p[0], p[2] * 0.2 - 3, p[1]));
+});
+// clouds
+const clouds = [];
+for (let i = 0; i < 6; i++) {
+  const g = new THREE.Group();
+  for (let k = 0; k < 4; k++) {
+    const b = mesh(new THREE.IcosahedronGeometry(0.7 + Math.random() * 0.4, 0), COL.cloud, k * 0.8 - 1.2, Math.random() * 0.3, Math.random() * 0.4);
+    b.scale.y = 0.7; g.add(b);
+  }
+  g.position.set(-14 + i * 5.5, 6.5 + (i % 3) * 1.4, -9 - (i % 2) * 4);
+  g.userData.speed = 0.15 + Math.random() * 0.15;
+  scene.add(g); clouds.push(g);
+}
+
+/* =====================================================================
+   GOGGO (low-poly orange and white cat, built from primitives)
+   ===================================================================== */
+const goggo = new THREE.Group(); scene.add(goggo);
+const cat = new THREE.Group(); goggo.add(cat);
+goggo.userData.isGoggo = true;
+
+const blob = mesh(new THREE.CircleGeometry(1.7, 14), new THREE.MeshBasicMaterial({ color: 0x14101f, transparent: true, opacity: 0.2 }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = 0.05; blob.raycast = () => {}; goggo.add(blob);
+
+const body = mesh(sph(1, 10, 8), COL.orange, 0, 1.15, 0); body.scale.set(0.85, 0.8, 1.4); cat.add(body);
+const chest = mesh(sph(0.62, 9, 7), COL.white, 0, 1.0, 1.0); chest.scale.set(1, 0.95, 0.8); cat.add(chest);
+const belly = mesh(sph(0.7, 9, 6), COL.white, 0, 0.72, 0.1); belly.scale.set(0.95, 0.5, 1.7); cat.add(belly);
+[[0.62, 1.55, 0.1, 0.35, 0.18, 0.55], [-0.45, 1.6, -0.5, 0.3, 0.16, 0.45], [0.7, 1.15, -0.7, 0.2, 0.26, 0.4]].forEach((p) => {
+  const s = mesh(sph(1, 7, 5), COL.dark, p[0], p[1], p[2]); s.scale.set(p[3], p[4], p[5]); cat.add(s);
+});
+function leg(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  g.add(mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.85, 6), COL.orange, 0, 0.55, 0));
+  const paw = mesh(sph(0.22, 7, 5), COL.pink, 0, 0.13, 0.07); paw.scale.set(1.05, 0.65, 1.3); g.add(paw);
+  cat.add(g); return g;
+}
+leg(0.42, 0.75); leg(-0.42, 0.75); leg(0.45, -0.7); leg(-0.45, -0.7);
+
+const tailSegs = [];
+const tailBase = new THREE.Group(); tailBase.position.set(0, 1.2, -1.25); cat.add(tailBase);
+(function () {
+  let parent = tailBase; const N = 7;
+  for (let i = 0; i < N; i++) {
+    const seg = new THREE.Group(); seg.position.y = i === 0 ? 0 : 0.38;
+    const m = i >= N - 2 ? COL.white : COL.orange;
+    seg.add(mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.42, 6), m, 0, 0.19, 0));
+    seg.add(mesh(sph(0.16, 6, 5), m, 0, 0.4, 0));
+    parent.add(seg); tailSegs.push(seg); parent = seg;
+  }
+})();
+
+cat.add(mesh(new THREE.CylinderGeometry(0.5, 0.58, 0.6, 8), COL.white, 0, 1.6, 0.95));
+const collar = mesh(new THREE.TorusGeometry(0.56, 0.09, 5, 12), COL.blue, 0, 1.62, 0.95); collar.rotation.x = Math.PI / 2; cat.add(collar);
+const btn = new THREE.Group(); btn.position.set(0, 1.5, 1.52); btn.rotation.x = Math.PI / 2 - 0.15;
+btn.add(mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.1, 10), COL.blue, 0, 0, 0));
+btn.add(mesh(new THREE.TorusGeometry(0.1, 0.022, 5, 12), LIGHTBLUE, 0, 0.06, 0));
+cat.add(btn);
+
+const head = new THREE.Group(); head.position.set(0, 2.05, 0.95); cat.add(head);
+const skull = mesh(sph(0.72, 10, 8), COL.orange); skull.scale.set(1.1, 0.95, 1); head.add(skull);
+const face = mesh(sph(0.5, 9, 7), COL.white, 0, -0.13, 0.35); face.scale.set(1, 0.85, 0.7); head.add(face);
+const stripe = mesh(sph(0.22, 6, 5), COL.white, 0, 0.5, 0.45); stripe.scale.set(0.8, 1.5, 0.45); head.add(stripe);
+[-1, 1].forEach((s) => {
+  const ear = new THREE.Group(); ear.position.set(s * 0.45, 0.62, 0); ear.rotation.z = -s * 0.4;
+  ear.add(mesh(new THREE.ConeGeometry(0.3, 0.6, 4), COL.orange, 0, 0.2, 0));
+  ear.add(mesh(new THREE.ConeGeometry(0.2, 0.42, 4), COL.pink, 0, 0.14, 0.1));
+  head.add(ear);
+});
+const eyes = [];
+[-1, 1].forEach((s) => {
+  const e = mesh(sph(0.085, 7, 6), BLACK, s * 0.29, 0.07, 0.69); e.scale.set(1, 1.35, 0.55); head.add(e); eyes.push(e);
+});
+const nose = mesh(sph(0.07, 6, 5), COL.pink, 0, -0.1, 0.71); nose.scale.set(1.2, 0.8, 0.7); head.add(nose);
+const smile = mesh(new THREE.TorusGeometry(0.1, 0.014, 5, 10, Math.PI), BLACK, 0, -0.17, 0.69); smile.rotation.z = Math.PI; head.add(smile);
+const mouthOpen = mesh(sph(0.07, 6, 5), BLACK, 0, -0.26, 0.66); mouthOpen.scale.set(1.1, 0.1, 0.5); head.add(mouthOpen);
+head.add(mesh(new THREE.TorusGeometry(0.86, 0.055, 5, 18, Math.PI), COL.green));
+[-1, 1].forEach((s) => {
+  const cup = new THREE.Group(); cup.position.set(s * 0.88, 0, 0);
+  const c1 = mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.2, 10), COL.green); c1.rotation.z = Math.PI / 2;
+  const c2 = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 10), COL.dgreen, s * 0.1, 0, 0); c2.rotation.z = Math.PI / 2;
+  cup.add(c1); cup.add(c2); head.add(cup);
+});
+const antenna = new THREE.Group(); antenna.position.set(-0.9, 0.2, 0);
+antenna.add(mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.7, 4), BLACK, 0, 0.35, 0));
+antenna.add(mesh(sph(0.075, 6, 5), COL.green, 0, 0.72, 0));
+antenna.rotation.z = 0.25; head.add(antenna);
+
+/* =====================================================================
+   LABELED CRATES (variables)
+   ===================================================================== */
+const LABEL_STYLE = {
+  idle:  { fill: "#fff1d2", edge: "#6b4423", ink: "#3a2412" },
+  good:  { fill: "#dff5e5", edge: "#1f8a46", ink: "#123d22" },
+  style: { fill: "#fff0cc", edge: "#c98600", ink: "#4a3000" },
+  error: { fill: "#fde3e1", edge: "#c8332f", ink: "#4d1210" }
+};
+const PILL_COL = { good: "#1f8a46", style: "#c98600", error: "#c8332f" };
+const MONO = "\"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace";
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function fitText(ctx, text, maxW, start, minSize, weight) {
+  let s = start;
+  do { ctx.font = (weight || 700) + " " + s + "px " + MONO; s -= 2; } while (ctx.measureText(text).width > maxW && s > minSize);
+}
+function drawLabel(u, state) {
+  const st = LABEL_STYLE[state], ctx = u.lctx, w = 512, h = 192;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = st.fill; ctx.strokeStyle = st.edge; ctx.lineWidth = 14;
+  rr(ctx, 10, 10, w - 20, h - 20, 26); ctx.fill(); ctx.stroke();
+  fitText(ctx, u.ex.c, 440, 76, 28);
+  ctx.fillStyle = st.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(u.ex.c, w / 2, h / 2 + 4);
+  u.ltex.needsUpdate = true;
+}
+function drawPill(u) {
+  const ex = u.ex, ctx = u.pctx, w = 512, h = 192, col = PILL_COL[ex.kind];
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#ffffff"; ctx.strokeStyle = col; ctx.lineWidth = 12;
+  rr(ctx, 10, 10, w - 20, h - 20, 40); ctx.fill(); ctx.stroke();
+  fitText(ctx, ex.v, 440, 70, 30);
+  ctx.fillStyle = "#231a3f"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(ex.v, w / 2, 76);
+  ctx.font = "600 34px Fredoka, system-ui, sans-serif";
+  ctx.fillStyle = col;
+  ctx.fillText(ex.tag || TAGS[ex.kind], w / 2, 142);
+  u.ptex.needsUpdate = true;
+}
+function canvasTex(w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { c, ctx: c.getContext("2d"), t };
+}
+
+let crates = [];
+function makeCrate(ex, idx) {
+  const g = new THREE.Group();
+  const u = g.userData; u.crate = true; u.ex = ex; u.idx = idx; u.opened = false;
+  u.appear = -idx * 0.12; u.lidT = 0; u.shake = -10; u.bounce = -10; u.hover = false;
+  u.target = new THREE.Vector3();
+
+  g.add(mesh(new THREE.BoxGeometry(1.5, 1.0, 1.1), COL.wood, 0, 0.5, 0));
+  [[-0.7, -0.5], [0.7, -0.5], [-0.7, 0.5], [0.7, 0.5]].forEach((p) => g.add(mesh(new THREE.BoxGeometry(0.16, 1.04, 0.16), COL.woodDark, p[0], 0.5, p[1])));
+  g.add(mesh(new THREE.BoxGeometry(1.54, 0.12, 1.14), COL.woodDark, 0, 0.06, 0));
+  const lid = new THREE.Group(); lid.position.set(0, 1.0, -0.55);
+  lid.add(mesh(new THREE.BoxGeometry(1.58, 0.14, 1.16), COL.plank, 0, 0.07, 0.55));
+  lid.add(mesh(new THREE.BoxGeometry(1.4, 0.04, 0.98), COL.woodDark, 0, 0.0, 0.55));
+  g.add(lid); u.lid = lid;
+
+  const L = canvasTex(512, 192); u.lctx = L.ctx; u.ltex = L.t;
+  const label = mesh(new THREE.PlaneGeometry(1.34, 0.5), new THREE.MeshBasicMaterial({ map: L.t, transparent: true }), 0, 0.52, 0.565);
+  label.userData.noPick = false; g.add(label); drawLabel(u, "idle");
+
+  const P = canvasTex(512, 192); u.pctx = P.ctx; u.ptex = P.t;
+  const pill = mesh(new THREE.PlaneGeometry(1.7, 0.64),
+    new THREE.MeshBasicMaterial({ map: P.t, transparent: true, depthTest: false }), 0, 1.5, 0.1);
+  pill.renderOrder = 10; pill.visible = false; pill.raycast = () => {}; g.add(pill); u.pill = pill; u.pillT = 0;
+  drawPill(u);
+
+  if (ex.lock) {
+    const lock = new THREE.Group(); lock.position.set(0, 0.98, 0.62);
+    lock.add(mesh(new THREE.BoxGeometry(0.36, 0.3, 0.14), COL.gold, 0, -0.1, 0));
+    const sh = mesh(new THREE.TorusGeometry(0.11, 0.035, 5, 10, Math.PI), COL.gold, 0, 0.05, 0);
+    lock.add(sh); g.add(lock); u.lock = lock; u.lockT = 0;
+  }
+
+  const halo = mesh(new THREE.RingGeometry(1.0, 1.2, 20), new THREE.MeshBasicMaterial({ color: 0xff9a1f, transparent: true, opacity: 0.8, side: THREE.DoubleSide }), 0, 0.04, 0);
+  halo.rotation.x = -Math.PI / 2; halo.raycast = () => {}; g.add(halo); u.halo = halo;
+  const sh2 = mesh(new THREE.CircleGeometry(1.0, 12), new THREE.MeshBasicMaterial({ color: 0x14101f, transparent: true, opacity: 0.18 }), 0, 0.03, 0);
+  sh2.rotation.x = -Math.PI / 2; sh2.raycast = () => {}; g.add(sh2);
+
+  g.scale.setScalar(0.001);
+  scene.add(g);
+  return g;
+}
+function clearCrates() {
+  crates.forEach((c) => {
+    scene.remove(c);
+    c.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material && o.material.map) o.material.map.dispose();
+    });
+  });
+  crates = [];
+}
+
+/* sparkles */
+const sparks = [];
+{
+  const cols = [0xff9a1f, 0xff3d9a, 0x46b86a, 0x2f80d8, 0xffd23f];
+  for (let i = 0; i < 20; i++) {
+    const m = mesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ color: cols[i % 5], transparent: true }));
+    m.visible = false; scene.add(m); sparks.push({ m, v: new THREE.Vector3(), life: 0 });
+  }
+}
+function burst(pos, up) {
+  sparks.forEach((s) => {
+    s.m.position.copy(pos).y += up || 1.4;
+    const a = Math.random() * Math.PI * 2, sp = 1.2 + Math.random() * 1.8;
+    s.v.set(Math.cos(a) * sp, 2 + Math.random() * 2.2, Math.sin(a) * sp * 0.5);
+    s.life = 1; s.m.visible = true; s.m.material.opacity = 1;
+  });
+}
+
+/* =====================================================================
+   SOUND EFFECTS (Web Audio, synthesized, no files)
+   ===================================================================== */
+let actx = null, fxOn = true;
+function ensureAudio() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+  if (actx && actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
+}
+function tone(freq, start, dur, type, vol, endFreq) {
+  if (!fxOn || !actx) return;
+  const t0 = actx.currentTime + start, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+let meowUntil = 0;
+const SFX = {
+  pop() { tone(520, 0, 0.09, "sine", 0.12, 900); },
+  good() { tone(660, 0, 0.18, "triangle", 0.13); tone(880, 0.1, 0.3, "triangle", 0.13); },
+  warn() { tone(440, 0, 0.14, "triangle", 0.12); tone(330, 0.12, 0.26, "triangle", 0.12); },
+  bad() { tone(230, 0, 0.32, "sawtooth", 0.07, 110); tone(170, 0.14, 0.3, "square", 0.04, 85); },
+  cheer() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.08, 0.28, "triangle", 0.12)); },
+  click() { tone(900, 0, 0.05, "square", 0.06, 500); tone(300, 0.05, 0.08, "square", 0.05, 200); },
+  whoosh() {
+    if (!fxOn || !actx) return;
+    const len = Math.floor(actx.sampleRate * 0.35), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const f = actx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 2;
+    const t0 = actx.currentTime;
+    f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(2400, t0 + 0.3);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+    src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t0);
+  },
+  meow() {
+    meowUntil = clock.elapsedTime + 0.6;
+    if (!fxOn || !actx) return;
+    const t0 = actx.currentTime, o = actx.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(420, t0); o.frequency.linearRampToValueAtTime(880, t0 + 0.18); o.frequency.linearRampToValueAtTime(520, t0 + 0.6);
+    const f = actx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 4;
+    f.frequency.setValueAtTime(900, t0); f.frequency.linearRampToValueAtTime(2000, t0 + 0.2); f.frequency.linearRampToValueAtTime(1000, t0 + 0.6);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.64);
+    o.connect(f); f.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 0.7);
+  }
+};
+
+/* =====================================================================
+   NARRATION (browser speech synthesis; falls back to timed captions)
+   ===================================================================== */
+let voiceOn = true, voiceBroken = false, paused = false;
+let talking = false, cancelFn = null, chosenVoice = null;
+const resumeWaiters = [];
+
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices() || [], en = vs.filter((v) => /^en/i.test(v.lang));
+  if (!en.length) return;
+  const prefs = ["Samantha", "Google UK English Female", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Karen", "Moira", "Zira", "Female"];
+  for (const p of prefs) { const f = en.find((v) => v.name.indexOf(p) !== -1); if (f) { chosenVoice = f; return; } }
+  chosenVoice = en[0];
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+const voiceUsable = () => voiceOn && !voiceBroken && ("speechSynthesis" in window);
+
+function stopSay() {
+  if (cancelFn) { cancelFn(); return; }
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+}
+function say(text) {
+  stopSay();
+  return new Promise((resolve) => {
+    const words = text.replace(/`/g, "").split(/\s+/).length;
+    const est = Math.max(1700, words * 370 + 500);
+    let finished = false, timer = null, startTimer = null, safety = null, utter = null;
+    const finish = (r) => {
+      if (finished) return; finished = true;
+      clearTimeout(timer); clearTimeout(startTimer); clearTimeout(safety);
+      talking = false; if (cancelFn === cancel) cancelFn = null;
+      resolve(r);
+    };
+    const cancel = () => {
+      if (utter && "speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+      finish("cancel");
+    };
+    const useTimer = () => { clearTimeout(timer); timer = setTimeout(() => finish("done"), est); };
+    cancelFn = cancel; talking = true;
+    if (voiceUsable()) {
+      setTimeout(() => {
+        if (finished) return;
+        try {
+          utter = new SpeechSynthesisUtterance(spoken(text));
+          if (chosenVoice) { utter.voice = chosenVoice; utter.lang = chosenVoice.lang; } else utter.lang = "en-US";
+          utter.pitch = 1.2; utter.rate = 0.98; utter.volume = 1;
+          utter.onstart = () => clearTimeout(startTimer);
+          utter.onend = () => finish("done");
+          utter.onerror = (e) => {
+            if (finished || e.error === "interrupted" || e.error === "canceled") return;
+            voiceBroken = true; useTimer();
+          };
+          startTimer = setTimeout(() => {
+            if (finished) return;
+            try { speechSynthesis.cancel(); } catch (e) {}
+            voiceBroken = true; toast("Voice isn’t available on this device. Captions only."); useTimer();
+          }, 2800);
+          speechSynthesis.speak(utter);
+          safety = setTimeout(() => finish("done"), est * 2 + 4000);
+        } catch (e) { voiceBroken = true; useTimer(); }
+      }, 60);
+    } else {
+      useTimer();
+    }
+  });
+}
+const speakNow = (text) => { say(text); };
+const waitResume = () => new Promise((res) => { if (!paused) res(); else resumeWaiters.push(res); });
+
+/* =====================================================================
+   LAYOUT + CAMERA
+   ===================================================================== */
+let W = 1, H = 1, portrait = false, camDist = 14, quizMode = false, orbit = 0;
+const goggoT = { pos: new THREE.Vector3(-3.5, 0, 0), rot: 0.55, scale: 1, look: 0.35, lookX: 0.1 };
+const panel = $("panel"), quizEl = $("quiz");
+
+function layoutCrates() {
+  const n = crates.length;
+  crates.forEach((c, i) => {
+    const t = c.userData.target;
+    if (portrait) {
+      if (n <= 2) t.set((i - (n - 1) / 2) * 2.4, 0, 1.6);
+      else t.set(((i % 2) - 0.5) * 2.5, 0, 0.0 + Math.floor(i / 2) * 3.1);
+    } else {
+      t.set(1.9 + (i - (n - 1) / 2) * 2.0, 0, 1.2);
+    }
+    c.rotation.y = portrait ? 0 : -0.12;
+  });
+  if (quizMode) { goggoT.pos.set(portrait ? 0 : -0.5, 0, 0); goggoT.rot = 0.2; goggoT.scale = 1.05; goggoT.look = 0; goggoT.lookX = 0; }
+  else if (portrait) { goggoT.pos.set(0, 0, -2.9); goggoT.rot = 0.1; goggoT.scale = 0.95; goggoT.look = 0; goggoT.lookX = 0.0; }
+  else { goggoT.pos.set(-3.5, 0, 0); goggoT.rot = 0.55; goggoT.scale = 1; goggoT.look = 0.38; goggoT.lookX = 0.1; }
+}
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H;
+  portrait = W / H < 0.95;
+  const topB = $("top").getBoundingClientRect().bottom + 8;
+  const bottomEl = quizMode ? quizEl : panel;
+  const panelTop = bottomEl.getBoundingClientRect().top - 6;
+  const availH = Math.max(panelTop - topB, 140);
+  const k = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const needW = portrait ? (quizMode ? 5.5 : 6.6) : (quizMode ? 7 : 11.8);
+  const needH = portrait ? (quizMode ? 6.0 : 8.9) : 6.4;
+  camDist = Math.min(Math.max(needW / (k * camera.aspect), needH / (k * (availH / H))), 40);
+  const shiftPx = H / 2 - (topB + panelTop) / 2;
+  camera.setViewOffset(W, H, 0, shiftPx, W, H);
+  camera.updateProjectionMatrix();
+  layoutCrates();
+}
+window.addEventListener("resize", resize);
+if (window.ResizeObserver) { const ro = new ResizeObserver(resize); ro.observe(panel); ro.observe(quizEl); }
+
+const lookAt = new THREE.Vector3();
+const camDir = new THREE.Vector3();
+function placeCamera() {
+  if (portrait) { lookAt.set(0, 1.3, 0.0); camDir.set(0, 0.6, 1); }
+  else { lookAt.set(0.5, 1.5, 0.8); camDir.set(0.08, 0.3, 1); }
+  camDir.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), orbit);
+  camera.position.copy(lookAt).addScaledVector(camDir, camDist);
+  camera.lookAt(lookAt);
+}
+
+/* =====================================================================
+   LESSON STATE + UI
+   ===================================================================== */
+const clock = { elapsedTime: 0 };
+let reaction = { type: "none", t0: -10 };
+function react(type) {
+  reaction = { type, t0: clock.elapsedTime };
+  if (type === "jump") { burst(goggo.position, 3.2); SFX.cheer(); }
+  if (type === "nod") SFX.good();
+  if (type === "wave") SFX.pop();
+}
+
+let sceneIdx = -1, runId = 0, narrating = false, narrDone = false, mode = "start";
+const dotsEl = $("dots");
+for (let i = 0; i < SCENES.length + 1; i++) dotsEl.appendChild(document.createElement("i"));
+function setDots(active) {
+  [...dotsEl.children].forEach((d, i) => { d.className = i === active ? "on" : (i < active ? "done" : ""); });
+}
+const setCaption = (t) => { $("cap").innerHTML = withCode(t); };
+
+function needCount() {
+  const S = SCENES[sceneIdx];
+  return S && S.need !== undefined ? S.need : crates.length;
+}
+function openedCount() { return crates.filter((c) => c.userData.opened).length; }
+function updateChip() {
+  const chip = $("chip"), need = needCount();
+  if (mode !== "scene" || need === 0) { chip.hidden = true; return; }
+  const n = Math.min(openedCount(), need);
+  chip.hidden = false;
+  chip.textContent = n >= need ? "✓ All boxes opened" : "👆 Boxes opened " + n + "/" + need;
+  chip.className = n >= need ? "done" : "";
+}
+function updateContinue() {
+  const ready = narrDone && openedCount() >= needCount();
+  const b = $("cont");
+  b.disabled = !ready;
+  b.classList.toggle("ready", ready);
+  b.textContent = sceneIdx === SCENES.length - 1 ? "Start the quiz →" : "Continue →";
+}
+
+function doFx(fx) {
+  if (fx === "wave") react("wave");
+  else if (fx === "nod") react("nod");
+  else if (fx === "jump") react("jump");
+  else if (fx === "open0") setTimeout(() => { if (crates[0]) openCrate(crates[0], false); }, 500);
+}
+
+async function playScene(i) {
+  const my = ++runId;
+  stopSay();
+  mode = "scene"; quizMode = false; sceneIdx = i; narrating = true; narrDone = false;
+  quizEl.hidden = true; panel.hidden = false;
+  const S = SCENES[i];
+  $("sceneTitle").textContent = S.title;
+  setDots(i);
+  clearCrates();
+  crates = S.crates.map((ex, k) => makeCrate(ex, k));
+  resize();
+  crates.forEach((c) => c.position.copy(c.userData.target));
+  SFX.whoosh();
+  updateChip(); updateContinue();
+  setCaption("…");
+  await sleep(i === 0 ? 700 : 450);
+  for (const L of S.lines) {
+    if (my !== runId) return;
+    setCaption(L.t);
+    doFx(L.fx);
+    let r;
+    do {
+      r = await say(L.t);
+      if (my !== runId) return;
+      if (r === "cancel") { await waitResume(); if (my !== runId) return; }
+    } while (r === "cancel");
+    await sleep(220);
+  }
+  if (my !== runId) return;
+  narrating = false; narrDone = true;
+  setCaption(S.hint);
+  updateContinue(); updateChip();
+}
+
+function openCrate(c, byTap) {
+  const u = c.userData;
+  if (u.opened) return;
+  u.opened = true; u.halo.visible = false;
+  drawLabel(u, u.ex.kind);
+  u.pill.visible = true; u.pillT = 0;
+  const p = c.position;
+  if (u.ex.kind === "good") { SFX.good(); burst(p, 1.2); u.bounce = clock.elapsedTime; react("none"); reaction = { type: "nod", t0: clock.elapsedTime }; }
+  else if (u.ex.kind === "style") { SFX.warn(); u.shake = clock.elapsedTime; reaction = { type: "shake", t0: clock.elapsedTime }; }
+  else { SFX.bad(); u.shake = clock.elapsedTime; reaction = { type: "shake", t0: clock.elapsedTime }; }
+  if (u.lock) { SFX.click(); u.lockT = clock.elapsedTime; }
+  updateChip(); updateContinue();
+  if (byTap && !narrating && u.ex.say) { setCaption(u.ex.say); speakNow(u.ex.say); }
+  if (openedCount() === needCount() && needCount() > 0 && byTap) {
+    setTimeout(() => { SFX.cheer(); burst(goggo.position, 3.0); }, 500);
+  }
+}
+
+function tapCrate(c) {
+  const u = c.userData;
+  if (!u.opened) openCrate(c, true);
+  else if (!narrating && u.ex.say) { setCaption(u.ex.say); speakNow(u.ex.say); u.bounce = clock.elapsedTime; }
+}
+
+function goNext() {
+  SFX.pop();
+  if (sceneIdx < SCENES.length - 1) playScene(sceneIdx + 1);
+  else startQuiz();
+}
+$("cont").addEventListener("click", () => { if (!$("cont").disabled) goNext(); });
+$("skip").addEventListener("click", () => { SFX.pop(); goNext(); });
+$("replay").addEventListener("click", () => { SFX.pop(); if (paused) togglePause(); playScene(sceneIdx); });
+
+function togglePause() {
+  paused = !paused;
+  const b = $("tPause");
+  $("icPause").style.display = paused ? "none" : "";
+  $("icPlay").style.display = paused ? "" : "none";
+  b.setAttribute("aria-label", paused ? "Resume" : "Pause");
+  if (paused) { stopSay(); }
+  else { resumeWaiters.splice(0).forEach((r) => r()); }
+}
+$("tPause").addEventListener("click", () => { if (mode === "scene") togglePause(); });
+
+function syncTools() {
+  const v = $("tVoice"), f = $("tFx");
+  v.setAttribute("aria-pressed", voiceOn ? "false" : "true"); v.classList.toggle("off", !voiceOn);
+  v.setAttribute("aria-label", voiceOn ? "Turn voice narration off" : "Turn voice narration on");
+  f.setAttribute("aria-pressed", fxOn ? "false" : "true"); f.classList.toggle("off", !fxOn);
+  f.setAttribute("aria-label", fxOn ? "Turn sound effects off" : "Turn sound effects on");
+}
+$("tVoice").addEventListener("click", () => {
+  voiceOn = !voiceOn; if (voiceOn) voiceBroken = false; syncTools(); stopSay();
+});
+$("tFx").addEventListener("click", () => { fxOn = !fxOn; if (fxOn) { ensureAudio(); SFX.pop(); } syncTools(); });
+
+/* ----- quiz ----- */
+let qi = 0, qScore = 0, qOrder = [];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startQuiz() {
+  runId++; stopSay();
+  mode = "quiz"; quizMode = true; narrating = false;
+  clearCrates();
+  panel.hidden = true; quizEl.hidden = false;
+  $("result").hidden = true; $("qBody").hidden = false;
+  $("sceneTitle").textContent = "Quiz time!";
+  setDots(SCENES.length);
+  qi = 0; qScore = 0;
+  SFX.whoosh();
+  resize();
+  showQuestion();
+}
+function showQuestion() {
+  const Q = QUIZ[qi];
+  $("qNum").textContent = "Question " + (qi + 1) + " of " + QUIZ.length;
+  $("qScore").textContent = "Score: " + qScore;
+  $("qText").innerHTML = withCode(Q.q);
+  $("qFb").textContent = "";
+  $("qNext").hidden = true;
+  const box = $("qOpts"); box.innerHTML = "";
+  qOrder = shuffle(Q.opts.map((o, i) => ({ o, ok: i === Q.a })));
+  qOrder.forEach((it) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt" + (Q.code ? "" : " text"); b.textContent = it.o;
+    b.addEventListener("click", () => answer(b, it));
+    box.appendChild(b);
+  });
+  resize();
+  speakNow("Question " + (qi + 1) + ". " + Q.q);
+}
+function answer(btn, it) {
+  const Q = QUIZ[qi];
+  [...$("qOpts").children].forEach((b, i) => {
+    b.disabled = true;
+    if (qOrder[i].ok) b.classList.add("right");
+  });
+  if (it.ok) {
+    qScore++; SFX.good(); reaction = { type: "nod", t0: clock.elapsedTime }; burst(goggo.position, 3.0);
+    $("qFb").innerHTML = withCode(Q.why);
+    speakNow(Q.why);
+  } else {
+    btn.classList.add("wrong"); SFX.bad(); reaction = { type: "shake", t0: clock.elapsedTime };
+    const msg = "Not quite. " + Q.why.replace(/^(Yes|Right|Correct|Exactly)! /, "");
+    $("qFb").innerHTML = withCode(msg);
+    speakNow(msg);
+  }
+  $("qScore").textContent = "Score: " + qScore;
+  $("qNext").hidden = false;
+  $("qNext").textContent = qi === QUIZ.length - 1 ? "See my score →" : "Next →";
+  resize();
+}
+$("qNext").addEventListener("click", () => {
+  SFX.pop();
+  if (qi < QUIZ.length - 1) { qi++; showQuestion(); } else showResult();
+});
+function showResult() {
+  mode = "end";
+  $("qBody").hidden = true; $("result").hidden = false;
+  $("rBig").textContent = qScore + " / " + QUIZ.length + (qScore === QUIZ.length ? " 🏆" : qScore >= 3 ? " ⭐" : "");
+  const msg = qScore === QUIZ.length ? "Purr-fect! You named every variable like a pro."
+    : qScore >= 3 ? "Nice work! A quick replay of the lesson will make it stick."
+    : "Good try! Let’s watch the lesson once more, then try again.";
+  $("rMsg").textContent = msg;
+  if (qScore >= 3) { react("jump"); } else { SFX.warn(); reaction = { type: "nod", t0: clock.elapsedTime }; }
+  resize();
+  speakNow("You got " + qScore + " out of " + QUIZ.length + ". " + msg);
+}
+$("rAgain").addEventListener("click", () => { SFX.pop(); startQuiz(); });
+$("rReplay").addEventListener("click", () => { SFX.pop(); playScene(0); });
+
+/* ----- start ----- */
+function begin(withVoice) {
+  voiceOn = withVoice; ensureAudio(); syncTools();
+  if (withVoice && "speechSynthesis" in window) {
+    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  }
+  $("start").hidden = true;
+  SFX.meow();
+  playScene(0);
+}
+$("startVoice").addEventListener("click", () => begin(true));
+$("startQuiet").addEventListener("click", () => begin(false));
+syncTools();
+
+/* =====================================================================
+   INPUT: tap boxes / Goggo, drag to look around
+   ===================================================================== */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null, dragging = false, hoverCrate = null;
+function pick(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([...crates, goggo], true);
+  if (!hits.length) return null;
+  let o = hits[0].object;
+  while (o) { if (o.userData && (o.userData.crate || o.userData.isGoggo)) return o; o = o.parent; }
+  return null;
+}
+canvas.addEventListener("pointerdown", (e) => {
+  down = { x: e.clientX, y: e.clientY, t: performance.now(), orbit }; dragging = false;
+  try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (down) {
+    const dx = e.clientX - down.x;
+    if (Math.abs(dx) > 8 || Math.abs(e.clientY - down.y) > 8) dragging = true;
+    if (dragging) orbit = Math.max(-0.6, Math.min(0.6, down.orbit - dx * 0.004));
+  } else if (e.pointerType === "mouse") {
+    const o = pick(e);
+    hoverCrate = o && o.userData.crate ? o : null;
+    canvas.style.cursor = o ? "pointer" : "default";
+  }
+});
+function endPointer(e, cancelled) {
+  if (!down) return;
+  const wasDrag = dragging, d = down; down = null; dragging = false;
+  if (cancelled || wasDrag || performance.now() - d.t > 600) return;
+  ensureAudio();
+  const o = pick(e);
+  if (!o) return;
+  if (o.userData.isGoggo) { SFX.meow(); reaction = { type: "jump", t0: clock.elapsedTime }; reaction.type = "hop"; }
+  else if (mode === "scene") tapCrate(o);
+}
+canvas.addEventListener("pointerup", (e) => endPointer(e, false));
+canvas.addEventListener("pointercancel", (e) => endPointer(e, true));
+canvas.addEventListener("pointerleave", () => { hoverCrate = null; });
+
+/* =====================================================================
+   ANIMATION LOOP
+   ===================================================================== */
+const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const tmpQ = new THREE.Quaternion();
+let last = performance.now(), nextBlink = 2, blinkT = -1;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  clock.elapsedTime += dt;
+  const t = clock.elapsedTime;
+  const k = 1 - Math.exp(-dt * 6);
+
+  // Goggo placement
+  goggo.position.lerp(goggoT.pos, k);
+  goggo.rotation.y += (goggoT.rot - goggo.rotation.y) * k;
+  const sc = goggo.scale.x + (goggoT.scale - goggo.scale.x) * k; goggo.scale.setScalar(sc);
+
+  // idle
+  cat.position.y = Math.sin(t * 2.2) * 0.04;
+  body.scale.y = 0.8 + Math.sin(t * 2.2) * 0.012;
+  head.rotation.set(goggoT.lookX + Math.sin(t * 1.3) * 0.04, goggoT.look + Math.sin(t * 0.9) * 0.08, Math.sin(t * 1.1) * 0.03);
+  antenna.rotation.z = 0.25 + Math.sin(t * 5) * 0.08;
+
+  const r = t - reaction.t0, dur = 1.2, fade = Math.max(0, 1 - r / dur);
+  const fast = (reaction.type === "jump" || reaction.type === "wave" || reaction.type === "hop") && r < 1.4 ? 2.2 : 1;
+  for (let i = 0; i < tailSegs.length; i++) {
+    const sg = tailSegs[i];
+    sg.rotation.x = (i === 0 ? -0.75 : -0.04) + (i > 3 ? -0.12 : 0.02);
+    sg.rotation.z = Math.sin(t * 3 * fast - i * 0.55) * (i === 0 ? 0.18 : 0.12) * fast;
+  }
+  // blink
+  if (t > nextBlink && blinkT < 0) blinkT = t;
+  let by = 1.35;
+  if (blinkT >= 0) {
+    const bp = (t - blinkT) / 0.16;
+    if (bp >= 1) { blinkT = -1; nextBlink = t + 2 + Math.random() * 3; } else by = 1.35 * (1 - Math.sin(bp * Math.PI) * 0.92);
+  }
+  eyes[0].scale.y = eyes[1].scale.y = by;
+  // talking mouth
+  const chatty = talking || t < meowUntil;
+  const open = chatty ? Math.sin(t * 22) * 0.5 + 0.5 : 0;
+  mouthOpen.scale.y = 0.1 + open;
+  smile.visible = !chatty || open < 0.25;
+  // reactions
+  goggo.position.y = 0;
+  if (r < dur) {
+    if (reaction.type === "nod") head.rotation.x += 0.35 * Math.sin(r * 14) * fade;
+    if (reaction.type === "shake") head.rotation.y += 0.55 * Math.sin(r * 17) * fade;
+    if (reaction.type === "jump") { goggo.position.y = Math.abs(Math.sin(r * Math.PI * 2)) * 0.6 * fade; head.rotation.x += -0.15 * Math.sin(r * 10) * fade; }
+    if (reaction.type === "hop") goggo.position.y = Math.abs(Math.sin(r * Math.PI * 2)) * 0.3 * fade;
+    if (reaction.type === "wave") { head.rotation.z += 0.3 * Math.sin(r * 9) * fade; goggo.position.y = Math.abs(Math.sin(r * Math.PI * 3)) * 0.18 * fade; }
+  }
+
+  // crates
+  crates.forEach((c) => {
+    const u = c.userData;
+    u.appear = Math.min(1, u.appear + dt * 2.6);
+    const a = Math.max(0, u.appear);
+    const hov = (hoverCrate === c && !u.opened) ? 1.07 : 1;
+    const bnc = t - u.bounce < 0.5 ? 1 + Math.sin((t - u.bounce) * 18) * 0.08 * (1 - (t - u.bounce) / 0.5) : 1;
+    c.scale.setScalar(Math.max(0.001, easeOutBack(a) * hov * bnc));
+    c.position.lerp(u.target, k);
+    u.lidT += ((u.opened ? 1 : 0) - u.lidT) * (1 - Math.exp(-dt * 9));
+    u.lid.rotation.x = -2.2 * u.lidT;
+    u.lid.scale.setScalar(Math.max(0.001, 1 - Math.max(0, (u.lidT - 0.55) / 0.45)));  // lid flips open, then pops away
+    const sh = t - u.shake;
+    c.rotation.z = sh < 0.7 ? Math.sin(sh * 40) * 0.12 * (1 - sh / 0.7) : 0;
+    u.halo.material.opacity = 0.45 + Math.sin(t * 4 + u.idx) * 0.35;
+    u.halo.scale.setScalar(1 + Math.sin(t * 4 + u.idx) * 0.06);
+    if (u.pill.visible) {
+      u.pillT = Math.min(1, u.pillT + dt * 3);
+      const ps = easeOutBack(u.pillT);
+      u.pill.scale.setScalar(Math.max(0.001, ps));
+      u.pill.position.y = 1.55 + Math.sin(t * 2 + u.idx) * 0.05 + (1 - Math.min(1, u.pillT)) * -0.5;
+      c.getWorldQuaternion(tmpQ).invert().multiply(camera.quaternion);
+      u.pill.quaternion.copy(tmpQ);
+    }
+    if (u.lock && u.lockT > 0) {
+      const lt = Math.min(1, (t - u.lockT) / 0.6);
+      u.lock.position.y = 0.98 - lt * 0.85; u.lock.position.z = 0.62 + lt * 0.4; u.lock.rotation.x = lt * 0.9; u.lock.rotation.z = lt * 0.5;
+    }
+  });
+
+  // sparks
+  sparks.forEach((s) => {
+    if (s.life <= 0) return;
+    s.life -= dt * 0.9; s.v.y -= 6 * dt; s.m.position.addScaledVector(s.v, dt);
+    s.m.rotation.x += dt * 6; s.m.rotation.y += dt * 5;
+    s.m.material.opacity = Math.max(s.life, 0);
+    if (s.life <= 0) s.m.visible = false;
+  });
+  // clouds
+  clouds.forEach((cl) => { cl.position.x += cl.userData.speed * dt; if (cl.position.x > 20) cl.position.x = -20; });
+
+  placeCamera();
+  renderer.render(scene, camera);
+}
+
+resize();
+requestAnimationFrame((n) => { last = n; frame(n); });
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { crates.forEach((c) => { drawLabel(c.userData, c.userData.opened ? c.userData.ex.kind : "idle"); drawPill(c.userData); }); });
+}
+</script>
+</body>
+</html>
